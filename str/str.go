@@ -127,8 +127,10 @@ func SplitUpper(s string) []string {
 
 // Slug converts s into a lowercase, hyphen-separated URL slug. For example,
 // Slug("Hello World!") returns "hello-world". Accented Unicode letters are
-// preserved, so "Café" becomes "café". For an ASCII-only slug, pass s through
-// [ASCII] first. To use a custom separator, call [SlugWith].
+// preserved, so "Café" becomes "café". Combining marks, such as Arabic
+// diacritics, are removed, so "مُحَمَّد" becomes "محمد". For an ASCII-only
+// slug, pass s through [ASCII] first. To use a custom separator, call
+// [SlugWith].
 func Slug(s string) string {
 	return SlugWith(s, "-")
 }
@@ -136,6 +138,14 @@ func Slug(s string) string {
 // SlugWith converts s into a lowercase URL slug whose words are joined by
 // separator. For example, SlugWith("Hello World", "_") returns "hello_world".
 func SlugWith(s, separator string) string {
+	s = strings.Map(func(r rune) rune {
+		if unicode.IsMark(r) {
+			return -1
+		}
+
+		return r
+	}, s)
+
 	var words []string
 	for word := range strings.FieldsFuncSeq(s, func(r rune) bool { return !isWordRune(r) }) {
 		words = append(words, strings.ToLower(word))

@@ -26,6 +26,8 @@ func TestStrings(t *testing.T) {
 		{"Camel", str.Camel("create_posts_table"), "createPostsTable"},
 		{"Slug", str.Slug("  Hello   World!  "), "hello-world"},
 		{"Slug keeps accents", str.Slug("Café au lait"), "café-au-lait"},
+		{"Slug drops Arabic diacritics", str.Slug("مُحَمَّد"), "محمد"},
+		{"Slug drops Arabic diacritics between words", str.Slug("مَرْحَبًا بِكُمْ"), "مرحبا-بكم"},
 		{"Limit cuts at characters", str.Limit("The quick brown fox", 9), "The quick..."},
 		{"Limit counts characters, not bytes", str.Limit("这是一段中文", 2), "这是..."},
 		{"Limit leaves short text", str.Limit("Short.", 9), "Short."},
